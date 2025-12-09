@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор стоимости проектирования ЭО/ЭМ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 24px auto;
+            padding: 16px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px 20px 24px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 24px;
+            line-height: 1.25;
+        }
+
+        .subtitle {
+            margin: 0 0 20px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .calculator-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px 24px;
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        input[type="number"],
+        select {
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            padding: 9px 11px;
+            font-size: 14px;
+            outline: none;
+            background: #f9fafb;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            background: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+        }
+
+        input[type="number"]::placeholder {
+            color: #9ca3af;
+        }
+
+        .full-row {
+            grid-column: 1 / -1;
+        }
+
+        .actions {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 4px;
+        }
+
+        button[type="submit"] {
+            border: none;
+            border-radius: 999px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #2563eb;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+            transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+        }
+
+        button[type="submit"]:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.45);
+        }
+
+        button[type="submit"]:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+
+        .results-wrapper {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .result-card {
+            border-radius: 12px;
+            padding: 16px 18px 18px;
+            border: 1px solid #e5e7eb;
+            background: #f9fafb;
+        }
+
+        .result-card.main {
+            background: linear-gradient(135deg, #eff6ff, #eef2ff);
+            border-color: #dbeafe;
+        }
+
+        .result-title {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 6px;
+        }
+
+        .price-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .price-note {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 16px;
+            font-size: 13px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .detail-label {
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        .detail-value {
+            font-weight: 500;
+            color: #111827;
+        }
+
+        .coeffs {
+            margin-top: 10px;
+            border-top: 1px dashed #e5e7eb;
+            padding-top: 8px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .coeffs span {
+            display: inline-block;
+            margin-right: 8px;
+            margin-bottom: 4px;
+        }
+
+        .coeffs strong {
+            color: #111827;
+        }
+
+        .error {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
+        .error-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #b91c1c;
+            margin-bottom: 4px;
+        }
+
+        .error-text {
+            font-size: 13px;
+            color: #7f1d1d;
+        }
+
+        .footer-note {
+            margin-top: 14px;
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                padding: 16px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .calculator-form {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .results-wrapper {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>Калькулятор стоимости проектирования ЭО/ЭМ</h1>
+        <p class="subtitle">Расчет по трудозатратам: площадь, тип объекта, автоматика, детализация, стадия, срочность.</p>
+
+        <form method="post" class="calculator-form" novalidate>
+            <div class="form-row">
+                <label for="area">Площадь объекта, м²</label>
+                <input
+                    id="area"
+                    name="area"
+                    type="number"
+                    step="0.1"
+                    min="1"
+                    placeholder="например, 250"
+                    value="{{ form_data.area }}"
+                    required
+                >
+            </div>
+
+            <div class="form-row">
+                <label for="object_type">Тип объекта</label>
+                <select id="object_type" name="object_type" required>
+                    <option value="">— выберите —</option>
+                    {% for t in object_types %}
+                        <option value="{{ t }}" {% if form_data.object_type == t %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="automation_level">Автоматика / АВР / диспетчеризация</label>
+                <select id="automation_level" name="automation_level" required>
+                    <option value="">— выберите —</option>
+                    {% for a in automation_levels %}
+                        <option value="{{ a }}" {% if form_data.automation_level == a %}selected{% endif %}>{{ a }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="detail_level">Степень детализации</label>
+                <select id="detail_level" name="detail_level" required>
+                    <option value="">— выберите —</option>
+                    {% for d in detail_levels %}
+                        <option value="{{ d }}" {% if form_data.detail_level == d %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="stage">Стадия проектирования</label>
+                <select id="stage" name="stage" required>
+                    <option value="">— выберите —</option>
+                    {% for s in stages %}
+                        <option value="{{ s }}" {% if form_data.stage == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="urgency">Срочность</label>
+                <select id="urgency" name="urgency" required>
+                    <option value="">— выберите —</option>
+                    {% for u in urgencies %}
+                        <option value="{{ u }}" {% if form_data.urgency == u %}selected{% endif %}>{{ u }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="actions">
+                <button type="submit">
+                    Рассчитать стоимость
+                    <span>→</span>
+                </button>
+            </div>
+        </form>
+
+        {% if error_message %}
+            <div class="result-card error">
+                <div class="error-title">Ошибка ввода</div>
+                <div class="error-text">{{ error_message }}</div>
+            </div>
+        {% endif %}
+
+        {% if result %}
+            <div class="results-wrapper">
+                <div class="result-card main">
+                    <div class="result-title">Итоговая цена для клиента</div>
+                    <div class="price-value">
+                        {{ result.total_cost|rub }}
+                    </div>
+                    <div class="price-note">
+                        С учётом всех коэффициентов и маржи компании.
+                        Минимальная цена проекта: {{ min_price|rub }}.
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-title">Обоснование расчёта</div>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Базовая трудоёмкость (T<sub>base</sub>)</div>
+                            <div class="detail-value">
+                                {{ result.t_base|round(1) }} ч
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Скорректированная трудоёмкость (T<sub>adjusted</sub>)</div>
+                            <div class="detail-value">
+                                {{ result.t_adjusted }} ч
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Полная ставка компании</div>
+                            <div class="detail-value">
+                                {{ result.rate_full|rub }}/час
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Стоимость для компании (без маржи)</div>
+                            <div class="detail-value">
+                                {{ result.cost_company|rub }}
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Общий коэффициент сложности (K<sub>total</sub>)</div>
+                            <div class="detail-value">
+                                {{ result.k_total|round(3) }}
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Маржа компании</div>
+                            <div class="detail-value">
+                                {{ (margin * 100)|round(0) }} %
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="coeffs">
+                        <div style="margin-bottom: 4px;">Частные коэффициенты:</div>
+                        <span>Автоматика: <strong>{{ result.breakdown.k_automation }}</strong></span>
+                        <span>Детализация: <strong>{{ result.breakdown.k_detail }}</strong></span>
+                        <span>Стадия: <strong>{{ result.breakdown.k_stage }}</strong></span>
+                        <span>Срочность: <strong>{{ result.breakdown.k_urgency }}</strong></span>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="footer-note">
+            Все коэффициенты можно настроить - пиши в тг @syrianonline.
+        </div>
+    </div>
+</div>
+</body>
+</html>
+
